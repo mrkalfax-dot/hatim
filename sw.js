@@ -1,7 +1,7 @@
-/* Hatim Hesaplayıcı — internetsiz çalışma.
+/* Hatim Hesaplayıcı — internetsiz çalışma. Önbellek adı "hatimk-" ile başlar; aynı sitedeki eski taht-savasi/hatim kopyasının "hatim-" önbelleğine dokunmaz.
    Önce telefondaki kopya gösterilir, arkada sunucudan yenisi alınır; bir sonraki açılışta güncel olur.
    Her dosya kendi adresiyle saklanır; bir dosya başka bir dosyanın yerine asla konmaz. */
-var SURUM = 'hatim-v17';
+var SURUM = 'hatimk-v18';
 var DOSYALAR = ['./', './index.html', './hesap.js', './manifest.webmanifest', './icon.svg',
   './icon-192.png', './icon-512.png', './icon-maskable-512.png', './apple-touch-icon.png', './favicon-32.png'];
 
@@ -13,7 +13,7 @@ self.addEventListener('install', function (e) {
 
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (adlar) {
-    return Promise.all(adlar.filter(function (a) { return a.indexOf('hatim-') === 0 && a !== SURUM; })
+    return Promise.all(adlar.filter(function (a) { return a.indexOf('hatimk-') === 0 && a !== SURUM; })
       .map(function (a) { return caches.delete(a); }));
   }).then(function () { return self.clients.claim(); }));
 });
