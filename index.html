@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="tr" class="ac">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,minimum-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
@@ -79,7 +79,12 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 .z-yabaki{background:#34184f}.z-yabaki h2,.z-yabaki b{color:#d6b8f5}
 .msg{font-size:1.1rem;font-weight:700;color:var(--warn);background:var(--warnbg);border-radius:16px;padding:14px 16px}
 [hidden]{display:none!important}
-#acilis{position:fixed;inset:0;z-index:50;background:#0f3d26;color:#fbf3dc;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:34px;text-align:center;overflow:auto;padding:calc(env(safe-area-inset-top) + 28px) calc(env(safe-area-inset-right) + 24px) calc(env(safe-area-inset-bottom) + 28px) calc(env(safe-area-inset-left) + 24px)}
+#acilis{position:fixed;inset:0;z-index:50;background:#0f3d26;color:#fbf3dc;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:34px;text-align:center;overflow:hidden;overscroll-behavior:contain;touch-action:none;padding:calc(env(safe-area-inset-top) + 28px) calc(env(safe-area-inset-right) + 24px) calc(env(safe-area-inset-bottom) + 28px) calc(env(safe-area-inset-left) + 24px)}
+#acilis.kaydir{overflow-y:auto;touch-action:pan-y}
+#acilis>*{flex:none}
+/* Açılış ekranı dururken arkadaki sayfa hiç yerleşmez ve kaymaz. */
+html.ac,html.ac body{overflow:hidden;height:100%}
+html.ac header,html.ac main{display:none}
 #acilis .ac-ic{display:flex;flex-direction:column;align-items:center;gap:14px;max-width:420px;width:100%}
 #acilis img{width:96px;height:96px;border-radius:24px;box-shadow:0 0 0 3px rgba(232,199,102,.55),0 12px 28px -10px rgba(0,0,0,.6)}
 #acilis .ac-ad{font-size:1rem;font-weight:700;letter-spacing:.12em;color:#cfe6d8;margin-top:4px}
@@ -96,7 +101,7 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 
 .adim{animation:gir .18s ease-out}
-@keyframes gir{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@keyframes gir{from{opacity:0}to{opacity:1}}
 .soru{font-size:1.5rem;font-weight:800;line-height:1.25;margin:22px 0 14px;outline:none}
 .geri{display:inline-flex;align-items:center;gap:6px;min-height:48px;margin:10px 0 0 -6px;padding:0 12px 0 6px;border:0;border-radius:14px;background:transparent;color:var(--bordo);font:700 1.15rem/1 system-ui,-apple-system,sans-serif;cursor:pointer;touch-action:manipulation;transition:transform .08s ease,background-color .08s ease}
 .geri:active{background:#f3e8ea;transform:scale(.96)}
@@ -129,6 +134,28 @@ button:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
 </head>
 <body>
 <div id="acilis" role="dialog" aria-modal="true" aria-labelledby="acilisYazi"><div class="ac-ic"><img src="icon-192.png" alt="" width="96" height="96" draggable="false"><div class="ac-ad">HATİM HESAPLAYICI</div><div class="sus" aria-hidden="true"><span></span><i></i><span></span></div><p id="acilisYazi">SEYYİD KASIM KILINÇ’A DUA ETMEYİ UNUTMAYINIZ.</p><div class="sus" aria-hidden="true"><span></span><i></i><span></span></div></div><button type="button" id="devam">Devam</button></div>
+<script>
+/* Açılış ekranının yerini bir kez, ilk çizimden önce hesaplar. Ekran yüksekliği ya da çentik
+   payları açıldıktan sonra değişse de logo, yazı ve düğme yerinden oynamaz. Yalnız telefon
+   yan çevrilince (genişlik değişince) yeniden hesaplanır. Sığmazsa kaydırma açılır. */
+(function(){
+var a=document.getElementById('acilis'),ic=a.firstElementChild,btn=document.getElementById('devam'),w=-1;
+var S=[0,0,0,0];
+try{var p=document.createElement('div');p.style.cssText='position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';
+document.body.appendChild(p);var c=getComputedStyle(p);S=[c.paddingTop,c.paddingRight,c.paddingBottom,c.paddingLeft].map(function(x){return parseFloat(x)||0});document.body.removeChild(p);}catch(e){}
+function sig(){var k=a.scrollHeight>a.clientHeight+1;a.classList.toggle('kaydir',k);if(!k)a.scrollTop=0;}
+function yerlestir(){
+  var W=document.documentElement.clientWidth;if(W===w){sig();return}w=W;
+  var H=Math.max(window.innerHeight||0,document.documentElement.clientHeight||0);
+  var ust=S[0]+28,alt=S[2]+28,ch=ic.offsetHeight+34+btn.offsetHeight;
+  a.style.padding=Math.round(ust+Math.max(0,(H-ust-alt-ch)/2))+'px '+(S[1]+24)+'px '+alt+'px '+(S[3]+24)+'px';
+  sig();
+}
+yerlestir();
+window.addEventListener('resize',function(){if(!a.hidden)yerlestir()});
+a.addEventListener('touchmove',function(e){if(!a.classList.contains('kaydir'))e.preventDefault()},{passive:false});
+})();
+</script>
 <header inert><div class="ic"><img src="icon-192.png" alt="" width="44" height="44" draggable="false"><h1>Hatim Hesaplayıcı</h1></div></header>
 <main inert>
 
@@ -343,6 +370,7 @@ $('bIleri').addEventListener('click',bilIleri);
 var acilis=$('acilis');
 $('devam').addEventListener('click',function(){
   acilis.hidden=true;
+  document.documentElement.classList.remove('ac');
   document.documentElement.classList.add('acik');
   $('temaRengi').setAttribute('content','#6b1d2a');
   document.querySelector('header').removeAttribute('inert');
@@ -373,7 +401,6 @@ document.addEventListener('dragstart',function(e){e.preventDefault()});
 document.addEventListener('touchstart',function(){},{passive:true});
 
 $('tKebir').checked=true;
-goster('aTur');
 
 if('serviceWorker' in navigator&&location.protocol==='https:'){
   window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){})});
